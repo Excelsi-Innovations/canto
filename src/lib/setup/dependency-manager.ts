@@ -4,7 +4,9 @@ import { computeFileHash } from '../../utils/hashing.js';
 import { ProcessManager } from '../../processes/manager.js';
 import { icons, colors } from '../../cli/utils/display.js';
 import type { Module } from '../../config/schema.js';
-import type { PackageManager } from '../../init/detector.js';
+// PackageManager type originally defined in init/detector.js; we no longer
+// include the interactive init code, so replicate a simplified version here.
+export type PackageManager = 'npm' | 'yarn' | 'pnpm' | 'bun' | 'auto' | string;
 
 const CACHE_DIR = '.canto/cache';
 const HASH_FILE = 'deps.hash.json';
@@ -64,8 +66,8 @@ export class DependencyManager {
       bun: 'bun.lockb',
     };
 
-    if (pm && lockfiles[pm]) {
-      const path = join(modulePath, lockfiles[pm]);
+    if (pm && pm in lockfiles) {
+      const path = join(modulePath, lockfiles[pm as keyof typeof lockfiles]);
       if (existsSync(path)) return path;
     }
 

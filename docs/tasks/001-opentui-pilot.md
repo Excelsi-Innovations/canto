@@ -29,10 +29,10 @@ Validate if OpenTUI provides a superior, more consistent DX/UX than Ink by porti
 ## Implementation Plan
 
 ### Phase 1: Setup & POC
-1.  [ ] **Install Dependencies**:
+1.  [x] **Install Dependencies**:
     -   `@opentui/react`
     -   `@opentui/core`
-2.  [ ] **Create Entrypoint**:
+2.  [x] **Create Entrypoint**:
     -   Create `src/cli/tui-test.tsx` (experimental entrypoint).
     -   Mount a simple OpenTUI `<Box>` to verify the engine works.
 

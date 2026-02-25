@@ -8,11 +8,12 @@ import { statusCommand } from './commands/status.js';
 import { logsCommand } from './commands/logs.js';
 import { restartCommand } from './commands/restart.js';
 import { checkCommand } from './commands/check.js';
-import { initCommand } from './commands/init.js';
-import { dashboardCommand } from './commands/dashboard.js';
+// Using OpenTUI exclusively now (Ink dashboard removed)
+import { dashboardTuiCommand } from './commands/dashboard-tui.js';
 import { envCommand } from './commands/env.js';
 import { updateCommand } from './commands/update.js';
 import { errorBox } from './utils/format.js';
+import { runTuiTest } from './tui-test.js';
 
 // Global error handlers - NEVER let Canto crash!
 process.on('uncaughtException', (error: Error) => {
@@ -72,12 +73,8 @@ program
   .description('Universal, stack-agnostic CLI dev launcher for local development')
   .version(VERSION, '-v, --version', 'Output the current version');
 
-program
-  .command('init')
-  .description('Initialize a new Canto configuration')
-  .option('-f, --force', 'Overwrite existing configuration')
-  .option('-y, --yes', 'Skip interactive wizard and use defaults')
-  .action(initCommand);
+// 'init' command has been removed in OpenTUI-only flavour.  Users must
+// create a dev.config.yaml manually or use external tooling.
 
 program
   .command('start [modules...]')
@@ -114,31 +111,40 @@ program
   .option('--list', 'List all environment files')
   .option('--ports', 'Show port assignments from env files')
   .option('--check', 'Check for missing variables')
+  .option('--fix', 'Interactively fix missing env variables')
   .option('--diff <file>', 'Compare env file with its example')
   .action(envCommand);
 
 program
   .command('dashboard')
   .alias('dash')
-  .description('Launch interactive dashboard')
-  .action(dashboardCommand);
+  .description('Launch interactive dashboard (OpenTUI)')
+  .action(dashboardTuiCommand);
 
 program.command('update').description('Update Canto to the latest version').action(updateCommand);
 
-// Default action - check for config, run init wizard if needed, otherwise show dashboard
+// Legacy commands removed; 'dashboard' now always launches OpenTUI.
+// Keeping tui-test for development purposes but mark deprecated:
+program
+  .command('tui-test')
+  .description('Run OpenTUI Pilot Test (deprecated, use dashboard)')
+  .action(runTuiTest);
+
+// Default action - simply launch dashboard if config exists, otherwise show
+// an error message because the interactive init wizard is no longer available.
 program.action(async () => {
   const { existsSync } = await import('node:fs');
   const { join } = await import('node:path');
   const configPath = join(process.cwd(), 'dev.config.yaml');
 
   if (!existsSync(configPath)) {
-    // No config found, run init wizard
-    console.log(pc.yellow('\n⚠️  No configuration found. Running init wizard...\n'));
-    await initCommand({ force: false, yes: false });
-  } else {
-    // Config exists, run dashboard
-    await dashboardCommand();
+    console.log(pc.red(`\n⚠️  Configuration file not found: dev.config.yaml`));
+    console.log('Please create one manually or copy from a template.');
+    process.exit(1);
   }
+
+  const { dashboardTuiCommand } = await import('./commands/dashboard-tui.js');
+  await dashboardTuiCommand();
 });
 
 program.parse();

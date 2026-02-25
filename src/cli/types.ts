@@ -27,8 +27,10 @@ export type Screen =
   | 'help'
   | 'history'
   | 'details'
+  | 'module-details'
   | 'commander'
-  | 'migrations';
+  | 'datahub'
+  | 'migrations'; // Kept for compatibility if used elsewhere, though DataHub replaces it?
 
 export interface ScreenProps {
   onBack: () => void;

@@ -2,10 +2,10 @@ import { existsSync, appendFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { diffEnvFiles } from '../../utils/env-diff.js';
 import { icons, colors } from '../utils/display.js';
-import { render } from 'ink';
-import React from 'react';
-import { Box, Text } from 'ink';
-import TextInput from 'ink-text-input';
+import React, { useState } from 'react';
+import { Box, Text } from '../components/opentui/primitives.js';
+import { useKeyboard, createRoot } from '@opentui/react';
+import { createCliRenderer } from '@opentui/core';
 import { loadConfig } from '../../config/parser.js';
 
 export interface EnvCommandOptions {
@@ -13,7 +13,7 @@ export interface EnvCommandOptions {
   fix?: boolean;
 }
 
-// Simple interactive prompt component
+// Simple interactive prompt component mapped to OpenTUI
 const EnvPrompt = ({
   missingKeys,
   onComplete,
@@ -21,34 +21,59 @@ const EnvPrompt = ({
   missingKeys: string[];
   onComplete: (values: Record<string, string>) => void;
 }) => {
-  const [index, setIndex] = React.useState(0);
-  const [values, setValues] = React.useState<Record<string, string>>({});
-  const [currentValue, setCurrentValue] = React.useState('');
+  const [index, setIndex] = useState(0);
+  const [values, setValues] = useState<Record<string, string>>({});
+  const [currentValue, setCurrentValue] = useState('');
 
   const currentKey = missingKeys[index] ?? '';
 
-  const handleSubmit = (value: string) => {
-    if (!currentKey) return;
-    const newValues = { ...values, [currentKey]: value };
-    setValues(newValues);
-    setCurrentValue('');
-
-    if (index < missingKeys.length - 1) {
-      setIndex(index + 1);
-    } else {
-      onComplete(newValues);
+  useKeyboard((key) => {
+    // Escape to cancel (optional, though onComplete handles truth)
+    if (key.name === 'escape') {
+       process.exit(1);
     }
-  };
+
+    if (key.name === 'return' || key.name === 'enter') {
+      if (!currentKey) return;
+      const newValues = { ...values, [currentKey]: currentValue };
+      setValues(newValues);
+      setCurrentValue('');
+
+      if (index < missingKeys.length - 1) {
+        setIndex(index + 1);
+      } else {
+        onComplete(newValues);
+      }
+      return;
+    }
+
+    if (key.name === 'backspace') {
+      setCurrentValue(prev => prev.slice(0, -1));
+      return;
+    }
+
+    // Capture standard printable characters (rudimentary text input)
+    if (key.name?.length === 1 && !key.ctrl && !key.meta) {
+       setCurrentValue(prev => prev + key.name);
+    } else if (key.sequence?.length === 1 && !key.ctrl && !key.meta) {
+       // fallback for shift keys
+       setCurrentValue(prev => prev + key.sequence);
+    }
+  });
 
   return (
-    <Box flexDirection="column">
-      <Text>Enter value for {colors.cyan(currentKey)}:</Text>
-      <Box borderStyle="round" borderColor="blue">
-        <TextInput value={currentValue} onChange={setCurrentValue} onSubmit={handleSubmit} />
+    <Box flexDirection="column" padding={1}>
+      <Box flexDirection="row">
+        <Text>Enter value for </Text>
+        <Text color="cyan">{currentKey}</Text>
+        <Text>:</Text>
       </Box>
-      <Text dimColor>
-        ({index + 1}/{missingKeys.length}) Press Enter to confirm
-      </Text>
+      <Box borderStyle="round" borderColor="blue" padding={1} marginTop={1}>
+        <Text>{`${currentValue}_`}</Text>
+      </Box>
+      <Box marginTop={1}>
+        <Text dimColor>{`(${index + 1}/${missingKeys.length}) Press Enter to confirm • Esc to cancel`}</Text>
+      </Box>
     </Box>
   );
 };
@@ -82,6 +107,10 @@ export async function envCommand(options: EnvCommandOptions): Promise<void> {
     if (options.fix) {
       console.log('');
 
+      // Setup OpenTUI Environment
+      const renderer = await createCliRenderer();
+      const root = createRoot(renderer);
+
       const onComplete = (values: Record<string, string>) => {
         let content = '\n# Added by Canto\n';
         Object.entries(values).forEach(([key, val]) => {
@@ -89,15 +118,24 @@ export async function envCommand(options: EnvCommandOptions): Promise<void> {
         });
 
         appendFileSync(envPath, content);
+
+        // Cleanup TUI and return to standard stdout
+        root.unmount();
+        process.stdout.write('\x1Bc'); // manual clear
+
         console.log(
           `\n${colors.success(icons.success)} Added ${Object.keys(values).length} variables to .env`
         );
+        process.exit(0);
       };
 
-      const { waitUntilExit } = render(
+      root.render(
         <EnvPrompt missingKeys={diff.missingKeys} onComplete={onComplete} />
       );
-      await waitUntilExit();
+
+      // Wait forever (React handles exit in onComplete/useKeyboard)
+      await new Promise(() => {});
+
     } else {
       console.log(`\nRun ${colors.cyan('canto env --fix')} to interactively add them.`);
       process.exit(1);

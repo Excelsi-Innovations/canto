@@ -13,7 +13,15 @@ import { getPreferencesManager } from '../../utils/preferences-manager.js';
 import { getPoeticMessage } from '../lib/branding.js';
 import { formatMemory, type SystemResources } from '../../utils/resources/index.js';
 import type { ModuleStatus } from '../types.js';
-import type { ToastData } from '../components/dashboard/Toast.js';
+// ToastData used for transient messages within dashboard; previously defined
+// in Ink-specific Toast component. Keeping it here for core logic so UI
+// implementations (Ink or OpenTUI) can render as they wish.
+interface ToastData {
+  id: string;
+  message: string;
+  type: 'success' | 'error' | 'warning' | 'info';
+}
+
 import { THEMES, type Theme } from '../../utils/preferences.js';
 
 export function useDashboardData() {

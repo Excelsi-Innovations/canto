@@ -106,3 +106,17 @@ export function formatMemory(mb: number): string {
 export function formatCPU(cpu: number): string {
   return `${cpu.toFixed(1)}%`;
 }
+
+/**
+ * Format uptime seconds to human-readable string
+ */
+export function formatUptime(seconds: number | undefined): string {
+  if (seconds === undefined || seconds === null) return 'N/A';
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const secs = Math.floor(seconds % 60);
+
+  if (hours > 0) return `${hours}h ${minutes}m ${secs}s`;
+  if (minutes > 0) return `${minutes}m ${secs}s`;
+  return `${secs}s`;
+}
