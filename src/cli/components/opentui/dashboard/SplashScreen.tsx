@@ -42,13 +42,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ theme }) => {
       </Box>
 
       <Box marginTop={2} marginBottom={1}>
-        <Text color={theme.colors.highlight}>
-          {wave.map((h, i) => (
-            <Text key={i} color={theme.colors.primary}>
-              {WAVE_CHARS[h]}
-            </Text>
-          ))}
-        </Text>
+        <Text color={theme.colors.highlight}>{wave.map((h) => WAVE_CHARS[h]).join('')}</Text>
       </Box>
 
       <Box>
