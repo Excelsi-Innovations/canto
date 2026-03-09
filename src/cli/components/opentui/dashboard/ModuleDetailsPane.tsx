@@ -43,9 +43,10 @@ export const ModuleDetailsPane: React.FC<ModuleDetailsPaneProps> = React.memo(
       >
         <Box marginBottom={0}>
           <Text bold color={theme.colors.primary}>
-            {`${module.name} (${module.type})`}
+            {module.name}
           </Text>
-          {module.pid && <Text dimColor>{` • PID ${module.pid}`}</Text>}
+          <Text dimColor> ({module.type})</Text>
+          {module.pid && <Text dimColor> • PID {String(module.pid)}</Text>}
         </Box>
 
         {/* Metrics Row */}
@@ -53,12 +54,13 @@ export const ModuleDetailsPane: React.FC<ModuleDetailsPaneProps> = React.memo(
           <Box marginTop={0} flexDirection="row">
             <Box marginRight={2}>
               <Text>
-                {`CPU: ${createBar(module.cpu ?? 0, 100, 15)} ${(module.cpu ?? 0).toFixed(1)}%`}
+                CPU: {createBar(module.cpu ?? 0, 100, 15)} {(module.cpu ?? 0).toFixed(1)}%
               </Text>
             </Box>
             <Box>
               <Text>
-                {`RAM: ${createBar(module.memory ?? 0, 1024 * 1024 * 1024, 15)} ${formatMemory(module.memory ?? 0)}`}
+                RAM: {createBar(module.memory ?? 0, 1024 * 1024 * 1024, 15)}{' '}
+                {formatMemory(module.memory ?? 0)}
               </Text>
             </Box>
           </Box>
@@ -72,11 +74,13 @@ export const ModuleDetailsPane: React.FC<ModuleDetailsPaneProps> = React.memo(
             </Text>
             <Box flexDirection="row" flexWrap="wrap">
               {module.containers.map((container) => (
-                <Box key={container.name} marginRight={2} flexDirection="row">
-                  <Text color={container.status === 'running' ? 'green' : 'gray'}>
-                    {container.status === 'running' ? '●' : '○'}
+                <Box key={container.name} marginRight={2}>
+                  <Text>
+                    <Text color={container.status === 'running' ? 'green' : 'gray'}>
+                      {container.status === 'running' ? '●' : '○'}
+                    </Text>{' '}
+                    {container.name}
                   </Text>
-                  <Text>{` ${container.name}`}</Text>
                 </Box>
               ))}
             </Box>
