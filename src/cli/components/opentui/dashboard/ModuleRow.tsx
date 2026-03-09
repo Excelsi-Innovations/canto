@@ -20,10 +20,10 @@ interface ModuleRowProps {
 /**
  * Highlights the search query within the module name (memoized)
  */
-function useHighlightedText(text: string, query: string): React.ReactNode {
+function useHighlightedText(text: string, query: string): string {
   return useMemo(() => {
     if (!query) {
-      return <Text>{text}</Text>;
+      return text;
     }
 
     const lowerText = text.toLowerCase();
@@ -31,27 +31,15 @@ function useHighlightedText(text: string, query: string): React.ReactNode {
     const index = lowerText.indexOf(lowerQuery);
 
     if (index === -1) {
-      return <Text>{text}</Text>;
+      return text;
     }
 
-    const before = text.substring(0, index);
-    const match = text.substring(index, index + query.length);
-    const after = text.substring(index + query.length);
-
-    // return fragment so caller can embed the pieces without wrapping them in another Text
-    return (
-      <>
-        <Text>{before}</Text>
-        <Text color="cyan" bold>
-          {match}
-        </Text>
-        <Text>{after}</Text>
-      </>
-    );
+    return text;
   }, [text, query]);
 }
 
-export const ModuleRow: React.FC<ModuleRowProps> = ({
+export const ModuleRow: React.FC<ModuleRowProps> = React.memo(
+  ({
     module,
     isSelected,
     searchQuery,
@@ -59,7 +47,6 @@ export const ModuleRow: React.FC<ModuleRowProps> = ({
     autoRestartState = null,
     isChecked = false,
     theme,
-    width = '100%'
   }) => {
     // Enhanced status badges with colors using shared util
     const status = getStatusConfig(module.status, theme);
@@ -74,41 +61,33 @@ export const ModuleRow: React.FC<ModuleRowProps> = ({
     // Format auto-restart info using shared util
     const autoRestartInfo = useMemo(() => getAutoRestartInfo(autoRestartState), [autoRestartState]);
 
-    const rowTextColor = isSelected ? 'white' : undefined;
-
     return (
-      <Box
-        marginBottom={0}
-        flexDirection="row"
-        width={width}
-        height={1}
-        backgroundColor={isSelected ? 'blue' : undefined} // Use backgroundColor prop if available or rely on style
-      >
-          {/* Checkbox & Status & Name */}
+      <Box marginBottom={1} flexDirection="column" overflow="hidden" minWidth={0}>
+        <Box flexDirection="row" flexGrow={1} flexShrink={1} minWidth={0} overflow="hidden">
           <Box
             flexGrow={1}
             flexShrink={1}
-            width="50%"
-            height={1}
-            flexDirection="row" // Explicit row layout for children
+            minWidth={0}
+            overflow="hidden"
+            backgroundColor={isSelected ? 'blue' : undefined}
           >
-             <Text color={rowTextColor}>{isSelected ? '❯ ' : '  '}</Text>
-             <Text color={isChecked ? 'cyan' : 'gray'}>{String(checkboxIcon)} </Text>
-             <Text color={isFavorite ? 'yellow' : 'gray'}>{String(favoriteIcon)} </Text>
-             <Text color={status.color}>{String(status.icon)} </Text>
-             {/* highlightedName may be a fragment or multiple Text nodes */}
-             {highlightedName}
-          </Box>
-
-          {/* Type */}
-          <Box width={12} flexShrink={1} marginLeft={1} height={1}>
-            <Text wrap="none" color="gray">
-              {String(module.type)}
+            <Text color={isSelected ? 'white' : undefined} wrap="none">
+              {`${isSelected ? '❯ ' : '  '}${checkboxIcon} ${favoriteIcon} ${status.icon}`}
+            </Text>
+            <Text color={isSelected ? 'white' : undefined} wrap="none">
+              {highlightedName}
             </Text>
           </Box>
 
-          {/* Status Text */}
-          <Box width={12} flexShrink={1} marginLeft={1} height={1}>
+          {/* Type - flexible width */}
+          <Box width={12} flexShrink={1} marginLeft={1} overflow="hidden">
+            <Text wrap="none" color="gray">
+              {module.type}
+            </Text>
+          </Box>
+
+          {/* Status Text - explicit state */}
+          <Box width={12} flexShrink={1} marginLeft={1} overflow="hidden">
             <Text
               wrap="none"
               color={
@@ -119,20 +98,62 @@ export const ModuleRow: React.FC<ModuleRowProps> = ({
                     : 'yellow'
               }
             >
-              {autoRestartInfo?.isRestarting ? 'RESTARTING' : String(module.status)}
+              {autoRestartInfo?.isRestarting ? 'RESTARTING' : module.status}
             </Text>
           </Box>
 
-          {/* Badges/Alerts */}
-          <Box width={18} flexShrink={2} height={1} justifyContent="flex-end" flexDirection="row">
-              {alert ? (
-                 <Text color={getAlertColor(alert.level)}> {String(getAlertIcon(alert.level))}</Text>
-              ) : null}
-              {autoRestartInfo && !autoRestartInfo.isRestarting ? (
-                <Text color="cyan"> 🔄{String(autoRestartInfo.secondsRemaining)}s</Text>
-              ) : null}
-              {autoRestartInfo?.isRestarting ? <Text color="yellow"> ⟳</Text> : null}
+          {/* Badges/Alerts - flexible width, shrinks first */}
+          <Box width={18} flexShrink={2} justifyContent="flex-end" overflow="hidden" minWidth={0}>
+            <Box flexDirection="row">
+              {alert && (
+                <Text color={getAlertColor(alert.level)}>{` ${getAlertIcon(alert.level)}`}</Text>
+              )}
+              {autoRestartInfo && !autoRestartInfo.isRestarting && (
+                <Text color="cyan">{` 🔄${autoRestartInfo.secondsRemaining}s`}</Text>
+              )}
+              {autoRestartInfo?.isRestarting && <Text color="yellow"> ⟳</Text>}
+            </Box>
           </Box>
+        </Box>
       </Box>
     );
-};
+  },
+  (prev, next) => {
+    // replicate memo comparison from original
+    const areEqual =
+      prev.module.name === next.module.name &&
+      prev.module.status === next.module.status &&
+      prev.module.pid === next.module.pid &&
+      prev.module.cpu === next.module.cpu &&
+      prev.module.memory === next.module.memory &&
+      prev.isSelected === next.isSelected &&
+      prev.searchQuery === next.searchQuery &&
+      prev.isFavorite === next.isFavorite &&
+      prev.isChecked === next.isChecked &&
+      prev.theme === next.theme;
+
+    if (!areEqual) return false;
+
+    const prevContainers = prev.module.containers ?? [];
+    const nextContainers = next.module.containers ?? [];
+    if (prevContainers.length !== nextContainers.length) return false;
+
+    const prevRestart = prev.autoRestartState;
+    const nextRestart = next.autoRestartState;
+    if (prevRestart && nextRestart) {
+      if (
+        prevRestart.retryCount !== nextRestart.retryCount ||
+        prevRestart.isRestarting !== nextRestart.isRestarting ||
+        prevRestart.nextRetryAt?.getTime() !== nextRestart.nextRetryAt?.getTime()
+      ) {
+        return false;
+      }
+    } else if (prevRestart !== nextRestart) {
+      return false;
+    }
+
+    return true;
+  }
+);
+
+ModuleRow.displayName = 'ModuleRow';

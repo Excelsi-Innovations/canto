@@ -112,175 +112,189 @@ export function useDashboardInput({
   // `key` is intentionally left as any to accommodate various properties returned by
   // different platform versions of OpenTUI. We only rely on sequence and a few
   // optional flags.
-  useKeyboard((key: any) => {
-    const input = key.sequence ?? '';
+  useKeyboard(
+    (key: {
+      sequence?: string;
+      return?: boolean;
+      escape?: boolean;
+      backspace?: boolean;
+      delete?: boolean;
+      ctrl?: boolean;
+      upArrow?: boolean;
+      downArrow?: boolean;
+      shift?: boolean;
+    }) => {
+      const input = key.sequence ?? '';
 
-    // Global Quit
-    if (input === 'q' || input === 'Q') {
-      if (showQuitConfirm) {
-        return;
-      }
-      setShowQuitConfirm(true);
-      return;
-    }
-
-    // Quit Confirmation Handling
-    if (showQuitConfirm) {
-      if (input === 'y' || input === 'Y' || key.return) {
-        handleExit();
-      } else if (input === 'n' || input === 'N' || key.escape) {
-        setShowQuitConfirm(false);
-      }
-      return;
-    }
-
-    // Escape Handling
-    if (key.escape) {
-      if (confirmAction) {
-        setConfirmAction(null);
-      } else if (selectedModules.size > 0) {
-        clearSelection();
-        showToast('Selection cleared', 'info');
-      } else if (searchMode) {
-        setSearchMode(false);
-        setSearchQuery('');
-        setSelectedModule(0);
-      } else if (screen === 'dashboard') {
+      // Global Quit
+      if (input === 'q' || input === 'Q') {
+        if (showQuitConfirm) {
+          return;
+        }
         setShowQuitConfirm(true);
-      } else {
-        setScreen('dashboard');
+        return;
       }
-      return;
-    }
 
-    // Confirmation Modal
-    if (confirmAction) {
-      if (input === 'y' || input === 'Y') {
-        if (confirmAction.action.startsWith('bulk-')) {
-          const bulkAction = confirmAction.action.replace('bulk-', '') as
-'start' | 'stop' | 'restart';
-          executeBulkAction(bulkAction, confirmAction.moduleNames ?? []);
-        } else {
-          executeModuleAction(
-            confirmAction.action as 'start' | 'stop' | 'restart',
-            confirmAction.moduleName ?? ''
-          );
-        }
-        setConfirmAction(null);
-        if (confirmAction.action.startsWith('bulk-')) {
-          clearSelection();
-        }
-      } else if (input === 'n' || input === 'N') {
-        setConfirmAction(null);
-      }
-      return;
-    }
-
-    // Dashboard-specific logic
-    if (screen === 'dashboard') {
-      if (searchMode) {
-        if (key.return) {
-          setSearchMode(false);
-          return;
-        }
-        if (key.backspace || key.delete) {
-          setSearchQuery(searchQuery.slice(0, -1));
-          return;
-        }
-        if (input?.length === 1 && !key.ctrl) {
-          setSearchQuery(searchQuery + input);
+      // Quit Confirmation Handling
+      if (showQuitConfirm) {
+        if (input === 'y' || input === 'Y' || key.return) {
+          handleExit();
+        } else if (input === 'n' || input === 'N' || key.escape) {
+          setShowQuitConfirm(false);
         }
         return;
       }
 
-      if (key.upArrow && selectedModule > 0) {
-        setSelectedModule(selectedModule - 1);
-      } else if (key.downArrow && selectedModule < sortedModules.length - 1) {
-        setSelectedModule(selectedModule + 1);
-      } else if (input === 'k' && selectedModule > 0) {
-        setSelectedModule(selectedModule - 1);
-      } else if (input === 'j' && selectedModule < sortedModules.length - 1) {
-        setSelectedModule(selectedModule + 1);
-      } else if (input === 'g') {
-        if (lastKey === 'g') {
+      // Escape Handling
+      if (key.escape) {
+        if (confirmAction) {
+          setConfirmAction(null);
+        } else if (selectedModules.size > 0) {
+          clearSelection();
+          showToast('Selection cleared', 'info');
+        } else if (searchMode) {
+          setSearchMode(false);
+          setSearchQuery('');
           setSelectedModule(0);
-          setLastKey(null);
+        } else if (screen === 'dashboard') {
+          setShowQuitConfirm(true);
         } else {
-          setLastKey('g');
+          setScreen('dashboard');
         }
-      } else if (input === 'G') {
-        setSelectedModule(sortedModules.length - 1);
-      } else if (input === '/') {
-        setSearchMode(true);
-        setSearchQuery('');
-      } else if (input === ' ') {
-        toggleModuleSelection();
-      } else if (key.ctrl && input === 'a') {
-        selectAllFiltered();
-      } else if (key.shift && input === 'S') {
-        handleBulkAction('start');
-      } else if (key.shift && input === 'X') {
-        handleBulkAction('stop');
-      } else if (key.shift && input === 'R') {
-        handleBulkAction('restart');
-      } else if (input === '1' || input === 's') {
-        if (selectedModules.size > 0) {
-          handleBulkAction('start');
-        } else {
-          handleModuleAction('start');
-        }
-      } else if (input === '2' || input === 'x') {
-        if (selectedModules.size > 0) {
-          handleBulkAction('stop');
-        } else {
-          handleModuleAction('stop');
-        }
-      } else if (input === '3' || input === 'r') {
-        if (selectedModules.size > 0) {
-          handleBulkAction('restart');
-        } else {
-          handleModuleAction('restart');
-        }
-      } else if (input === 'f' || input === 'F') {
-        const module = sortedModules[selectedModule];
-        if (module) {
-          if (prefsManager.isFavorite(module.name)) {
-            prefsManager.removeFavorite(module.name);
-            showToast(`☆ Removed ${module.name} from favorites`, 'info');
-          } else {
-            prefsManager.addFavorite(module.name);
-            showToast(`★ Added ${module.name} to favorites`, 'success');
-          }
-          triggerUpdate();
-        }
-      } else if (input === 'm' || input === 'M') {
-        setScreen('migrations');
-      } else if (input === 'e' || input === 'E') {
-        setScreen('env');
-      } else if (input === 'l' || input === 'L') {
-        setScreen('logs');
-      } else if (input === 'i' || input === 'I') {
-        setScreen('history');
-      } else if (input === 'h' || input === 'H' || input === '?') {
-        setScreen('help');
-      } else if (input === 'c' || input === 'C') {
-        setScreen('commander');
-      } else if (input === 't' || input === 'T') {
-        const themeNames = Object.keys(THEMES);
-        const currentIndex = themeNames.indexOf(prefsManager.getTheme());
-        const nextIndex = (currentIndex + 1) % themeNames.length;
-        const nextThemeName = themeNames[nextIndex] ?? 'default';
-        prefsManager.setTheme(nextThemeName);
-        const nextTheme = THEMES[nextThemeName] ?? THEMES['default'] ?? ({} as Theme);
-        showToast(`Theme changed to ${nextTheme.name}`, 'info');
-        triggerUpdate();
-      } else if (key.return) {
-        setScreen('details');
+        return;
       }
-    } else {
-      if (input === 'b' || input === 'B') {
-        setScreen('dashboard');
+
+      // Confirmation Modal
+      if (confirmAction) {
+        if (input === 'y' || input === 'Y') {
+          if (confirmAction.action.startsWith('bulk-')) {
+            const bulkAction = confirmAction.action.replace('bulk-', '') as
+              | 'start'
+              | 'stop'
+              | 'restart';
+            executeBulkAction(bulkAction, confirmAction.moduleNames ?? []);
+          } else {
+            executeModuleAction(
+              confirmAction.action as 'start' | 'stop' | 'restart',
+              confirmAction.moduleName ?? ''
+            );
+          }
+          setConfirmAction(null);
+          if (confirmAction.action.startsWith('bulk-')) {
+            clearSelection();
+          }
+        } else if (input === 'n' || input === 'N') {
+          setConfirmAction(null);
+        }
+        return;
+      }
+
+      // Dashboard-specific logic
+      if (screen === 'dashboard') {
+        if (searchMode) {
+          if (key.return) {
+            setSearchMode(false);
+            return;
+          }
+          if (key.backspace || key.delete) {
+            setSearchQuery(searchQuery.slice(0, -1));
+            return;
+          }
+          if (input?.length === 1 && !key.ctrl) {
+            setSearchQuery(searchQuery + input);
+          }
+          return;
+        }
+
+        if (key.upArrow && selectedModule > 0) {
+          setSelectedModule(selectedModule - 1);
+        } else if (key.downArrow && selectedModule < sortedModules.length - 1) {
+          setSelectedModule(selectedModule + 1);
+        } else if (input === 'k' && selectedModule > 0) {
+          setSelectedModule(selectedModule - 1);
+        } else if (input === 'j' && selectedModule < sortedModules.length - 1) {
+          setSelectedModule(selectedModule + 1);
+        } else if (input === 'g') {
+          if (lastKey === 'g') {
+            setSelectedModule(0);
+            setLastKey(null);
+          } else {
+            setLastKey('g');
+          }
+        } else if (input === 'G') {
+          setSelectedModule(sortedModules.length - 1);
+        } else if (input === '/') {
+          setSearchMode(true);
+          setSearchQuery('');
+        } else if (input === ' ') {
+          toggleModuleSelection();
+        } else if (key.ctrl && input === 'a') {
+          selectAllFiltered();
+        } else if (key.shift && input === 'S') {
+          handleBulkAction('start');
+        } else if (key.shift && input === 'X') {
+          handleBulkAction('stop');
+        } else if (key.shift && input === 'R') {
+          handleBulkAction('restart');
+        } else if (input === '1' || input === 's') {
+          if (selectedModules.size > 0) {
+            handleBulkAction('start');
+          } else {
+            handleModuleAction('start');
+          }
+        } else if (input === '2' || input === 'x') {
+          if (selectedModules.size > 0) {
+            handleBulkAction('stop');
+          } else {
+            handleModuleAction('stop');
+          }
+        } else if (input === '3' || input === 'r') {
+          if (selectedModules.size > 0) {
+            handleBulkAction('restart');
+          } else {
+            handleModuleAction('restart');
+          }
+        } else if (input === 'f' || input === 'F') {
+          const module = sortedModules[selectedModule];
+          if (module) {
+            if (prefsManager.isFavorite(module.name)) {
+              prefsManager.removeFavorite(module.name);
+              showToast(`☆ Removed ${module.name} from favorites`, 'info');
+            } else {
+              prefsManager.addFavorite(module.name);
+              showToast(`★ Added ${module.name} to favorites`, 'success');
+            }
+            triggerUpdate();
+          }
+        } else if (input === 'm' || input === 'M') {
+          setScreen('migrations');
+        } else if (input === 'e' || input === 'E') {
+          setScreen('env');
+        } else if (input === 'l' || input === 'L') {
+          setScreen('logs');
+        } else if (input === 'i' || input === 'I') {
+          setScreen('history');
+        } else if (input === 'h' || input === 'H' || input === '?') {
+          setScreen('help');
+        } else if (input === 'c' || input === 'C') {
+          setScreen('commander');
+        } else if (input === 't' || input === 'T') {
+          const themeNames = Object.keys(THEMES);
+          const currentIndex = themeNames.indexOf(prefsManager.getTheme());
+          const nextIndex = (currentIndex + 1) % themeNames.length;
+          const nextThemeName = themeNames[nextIndex] ?? 'default';
+          prefsManager.setTheme(nextThemeName);
+          const nextTheme = THEMES[nextThemeName] ?? THEMES['default'] ?? ({} as Theme);
+          showToast(`Theme changed to ${nextTheme.name}`, 'info');
+          triggerUpdate();
+        } else if (key.return) {
+          setScreen('details');
+        }
+      } else {
+        if (input === 'b' || input === 'B') {
+          setScreen('dashboard');
+        }
       }
     }
-  });
+  );
 }

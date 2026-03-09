@@ -44,11 +44,11 @@ export const ModuleDetailsScreen: React.FC<ModuleDetailsScreenProps> = ({
     // OpenTUI logic - we can just start tailing.
     // Ideally check if file exists, but LogTailer handles some logic.
     if (!existsSync(logPath)) {
-        setLogLines([`Log file not found: ${logPath}`]);
-        // Don't return, maybe it gets created?
-        // LogTailer watches file, so it might handle it?
-        // Original code returned here. Let's keep consistency.
-        if (!existsSync(logPath)) return;
+      setLogLines([`Log file not found: ${logPath}`]);
+      // Don't return, maybe it gets created?
+      // LogTailer watches file, so it might handle it?
+      // Original code returned here. Let's keep consistency.
+      if (!existsSync(logPath)) return;
     }
 
     logTailer.start(logPath);
@@ -87,12 +87,12 @@ export const ModuleDetailsScreen: React.FC<ModuleDetailsScreenProps> = ({
   const borderColor = theme?.colors?.primary || 'cyan';
 
   if (!module) {
-      return (
-          <Box flexDirection="column" padding={1}>
-              <Text color="red">No module data available.</Text>
-              <Text>Press 'b' to go back.</Text>
-          </Box>
-      );
+    return (
+      <Box flexDirection="column" padding={1}>
+        <Text color="red">No module data available.</Text>
+        <Text>Press 'b' to go back.</Text>
+      </Box>
+    );
   }
 
   return (
@@ -106,71 +106,85 @@ export const ModuleDetailsScreen: React.FC<ModuleDetailsScreenProps> = ({
 
       {/* Content Container - Flex row or column? Column for details + logs below */}
       <Box flexDirection="column" flexGrow={1}>
+        {/* Top Section: Info & Config side by side? Or stacked? */}
+        {/* Let's stack for simplicity as TUI width can be limited */}
 
-          {/* Top Section: Info & Config side by side? Or stacked? */}
-          {/* Let's stack for simplicity as TUI width can be limited */}
-
-          {/* Basic Info */}
-          <Box borderStyle="round" borderColor="gray" padding={1} marginBottom={1} flexDirection="column">
-             <Text bold color="yellow">Basic Information</Text>
-             <Box flexDirection="row" marginTop={1}>
-                 <Box flexDirection="column" marginRight={4}>
-                     <Text><Text bold>Type:</Text> {module.type}</Text>
-                     <Text>
-                         <Text bold>Status:</Text>{' '}
-                         <Text color={module.status === 'RUNNING' ? 'green' : module.status === 'ERROR' ? 'red' : 'gray'}>
-                             {module.status}
-                         </Text>
-                     </Text>
-                 </Box>
-                 <Box flexDirection="column">
-                     {module.pid && <Text><Text bold>PID:</Text> {module.pid}</Text>}
-                     {module.uptime !== undefined && <Text><Text bold>Uptime:</Text> {formatUptime(module.uptime)}</Text>}
-                 </Box>
-                 <Box flexDirection="column" marginLeft={4}>
-                     {module.cpu !== undefined && <Text><Text bold>CPU:</Text> {module.cpu.toFixed(1)}%</Text>}
-                     {module.memory !== undefined && <Text><Text bold>RAM:</Text> {formatMemory(module.memory / (1024 * 1024))}</Text>}
-                 </Box>
-             </Box>
-          </Box>
-
-          {/* Configuration (Collapsible? Or just show logic) */}
-          {moduleConfig && (
-            <Box borderStyle="round" borderColor="gray" padding={1} marginBottom={1} flexDirection="column">
-               <Text bold color="yellow">Configuration</Text>
-               <Box marginTop={1} flexDirection="column">
-                   {moduleConfig.type === 'workspace' && (
-                       <>
-                           <Text><Text bold>Path:</Text> {moduleConfig.path}</Text>
-                           <Text><Text bold>Dev:</Text> {moduleConfig.run?.dev || 'N/A'}</Text>
-                       </>
-                   )}
-                   {moduleConfig.type === 'docker' && (
-                       <Text><Text bold>Compose:</Text> {moduleConfig.composeFile}</Text>
-                   )}
-                   {/* Add more fields as needed */}
-               </Box>
+        {/* Basic Info */}
+        <Box
+          borderStyle="round"
+          borderColor="gray"
+          padding={1}
+          marginBottom={1}
+          flexDirection="column"
+        >
+          <Text bold color="yellow">
+            Basic Information
+          </Text>
+          <Box flexDirection="row" marginTop={1}>
+            <Box flexDirection="column" marginRight={4}>
+              <Text>{`Type: ${module.type}`}</Text>
+              <Text>{`Status: ${module.status}`}</Text>
             </Box>
-          )}
+            <Box flexDirection="column">
+              {module.pid && <Text>{`PID: ${module.pid}`}</Text>}
+              {module.uptime !== undefined && (
+                <Text>{`Uptime: ${formatUptime(module.uptime)}`}</Text>
+              )}
+            </Box>
+            <Box flexDirection="column" marginLeft={4}>
+              {module.cpu !== undefined && <Text>{`CPU: ${module.cpu.toFixed(1)}%`}</Text>}
+              {module.memory !== undefined && (
+                <Text>{`RAM: ${formatMemory(module.memory / (1024 * 1024))}`}</Text>
+              )}
+            </Box>
+          </Box>
+        </Box>
 
-           {/* Logs */}
-           <Box flexGrow={1} borderStyle="single" borderColor="gray" flexDirection="column">
-               <LogViewer
-                   lines={logLines}
-                   height="100%"
-                   width="100%"
-                   title={`Real-time Logs (${module.name})`}
-                   borderColor="gray"
-                   onBack={onBack}
-                   onQuit={onQuit}
-                   onClear={() => logTailer.clear()}
-               />
-           </Box>
+        {/* Configuration (Collapsible? Or just show logic) */}
+        {moduleConfig && (
+          <Box
+            borderStyle="round"
+            borderColor="gray"
+            padding={1}
+            marginBottom={1}
+            flexDirection="column"
+          >
+            <Text bold color="yellow">
+              Configuration
+            </Text>
+            <Box marginTop={1} flexDirection="column">
+              {moduleConfig.type === 'workspace' && (
+                <>
+                  <Text>{`Path: ${moduleConfig.path}`}</Text>
+                  <Text>{`Dev: ${moduleConfig.run?.dev || 'N/A'}`}</Text>
+                </>
+              )}
+              {moduleConfig.type === 'docker' && (
+                <Text>{`Compose: ${moduleConfig.composeFile}`}</Text>
+              )}
+              {/* Add more fields as needed */}
+            </Box>
+          </Box>
+        )}
+
+        {/* Logs */}
+        <Box flexGrow={1} borderStyle="single" borderColor="gray" flexDirection="column">
+          <LogViewer
+            lines={logLines}
+            height="100%"
+            width="100%"
+            title={`Real-time Logs (${module.name})`}
+            borderColor="gray"
+            onBack={onBack}
+            onQuit={onQuit}
+            onClear={() => logTailer.clear()}
+          />
+        </Box>
       </Box>
 
       {/* Footer */}
       <Box marginTop={1} borderStyle="single" borderColor="gray" width="100%">
-         <Text dimColor>Press 'b' or ESC to go back • 'q' to quit • ↑↓ to scroll logs</Text>
+        <Text dimColor>Press 'b' or ESC to go back • 'q' to quit • ↑↓ to scroll logs</Text>
       </Box>
     </Box>
   );

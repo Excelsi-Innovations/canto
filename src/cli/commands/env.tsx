@@ -30,7 +30,7 @@ const EnvPrompt = ({
   useKeyboard((key) => {
     // Escape to cancel (optional, though onComplete handles truth)
     if (key.name === 'escape') {
-       process.exit(1);
+      process.exit(1);
     }
 
     if (key.name === 'return' || key.name === 'enter') {
@@ -48,16 +48,16 @@ const EnvPrompt = ({
     }
 
     if (key.name === 'backspace') {
-      setCurrentValue(prev => prev.slice(0, -1));
+      setCurrentValue((prev) => prev.slice(0, -1));
       return;
     }
 
     // Capture standard printable characters (rudimentary text input)
     if (key.name?.length === 1 && !key.ctrl && !key.meta) {
-       setCurrentValue(prev => prev + key.name);
+      setCurrentValue((prev) => prev + key.name);
     } else if (key.sequence?.length === 1 && !key.ctrl && !key.meta) {
-       // fallback for shift keys
-       setCurrentValue(prev => prev + key.sequence);
+      // fallback for shift keys
+      setCurrentValue((prev) => prev + key.sequence);
     }
   });
 
@@ -72,7 +72,9 @@ const EnvPrompt = ({
         <Text>{`${currentValue}_`}</Text>
       </Box>
       <Box marginTop={1}>
-        <Text dimColor>{`(${index + 1}/${missingKeys.length}) Press Enter to confirm • Esc to cancel`}</Text>
+        <Text
+          dimColor
+        >{`(${String(index + 1)}/${String(missingKeys.length)}) Press Enter to confirm • Esc to cancel`}</Text>
       </Box>
     </Box>
   );
@@ -129,13 +131,10 @@ export async function envCommand(options: EnvCommandOptions): Promise<void> {
         process.exit(0);
       };
 
-      root.render(
-        <EnvPrompt missingKeys={diff.missingKeys} onComplete={onComplete} />
-      );
+      root.render(<EnvPrompt missingKeys={diff.missingKeys} onComplete={onComplete} />);
 
       // Wait forever (React handles exit in onComplete/useKeyboard)
       await new Promise(() => {});
-
     } else {
       console.log(`\nRun ${colors.cyan('canto env --fix')} to interactively add them.`);
       process.exit(1);

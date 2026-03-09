@@ -43,9 +43,9 @@ const LogViewer: React.FC<LogViewerProps> = ({
   // Auto-scroll logic
   useEffect(() => {
     if (autoScroll && !isCopyMode) {
-        // ScrollBox handles this differently usually, but let's assume manual control for now
-        // to match Ink logic or we use <scrollbox> props.
-        // For this pilot, manual virtualization (slicing lines) is safest to compare perf.
+      // ScrollBox handles this differently usually, but let's assume manual control for now
+      // to match Ink logic or we use <scrollbox> props.
+      // For this pilot, manual virtualization (slicing lines) is safest to compare perf.
       const maxOffset = Math.max(0, lines.length - viewerHeight);
       setScrollOffset(maxOffset);
     }
@@ -71,7 +71,7 @@ const LogViewer: React.FC<LogViewerProps> = ({
       }
       if (key.name === 'return' || key.name === 'enter') {
         // Execution
-         const count = parseInt(copyCount, 10);
+        const count = parseInt(copyCount, 10);
         if (!isNaN(count) && count > 0) {
           const text = lines.slice(-count).join('\n');
           copyToClipboard(text)
@@ -84,12 +84,12 @@ const LogViewer: React.FC<LogViewerProps> = ({
         return;
       }
       if (key.name === 'backspace') {
-        setCopyCount(prev => prev.slice(0, -1));
+        setCopyCount((prev) => prev.slice(0, -1));
         return;
       }
       // Number input
       if (/^\d$/.test(key.sequence)) {
-        setCopyCount(prev => prev + key.sequence);
+        setCopyCount((prev) => prev + key.sequence);
       }
       return;
     }
@@ -97,59 +97,59 @@ const LogViewer: React.FC<LogViewerProps> = ({
     // Normal Mode
     // Navigation
     if (key.name === 'up') {
-        setScrollOffset(prev => {
-            const next = Math.max(0, prev - 1);
-            if (next !== prev) setAutoScroll(false);
-            return next;
-        });
+      setScrollOffset((prev) => {
+        const next = Math.max(0, prev - 1);
+        if (next !== prev) setAutoScroll(false);
+        return next;
+      });
     }
     if (key.name === 'down') {
-        setScrollOffset(prev => {
-            const max = Math.max(0, lines.length - viewerHeight);
-            const next = Math.min(max, prev + 1);
-            if (next >= max) setAutoScroll(true);
-            return next;
-        });
+      setScrollOffset((prev) => {
+        const max = Math.max(0, lines.length - viewerHeight);
+        const next = Math.min(max, prev + 1);
+        if (next >= max) setAutoScroll(true);
+        return next;
+      });
     }
     if (key.name === 'pageup') {
-        setScrollOffset(prev => {
-            const next = Math.max(0, prev - viewerHeight);
-            if (next !== prev) setAutoScroll(false);
-            return next;
-        });
+      setScrollOffset((prev) => {
+        const next = Math.max(0, prev - viewerHeight);
+        if (next !== prev) setAutoScroll(false);
+        return next;
+      });
     }
     if (key.name === 'pagedown') {
-         setScrollOffset(prev => {
-            const max = Math.max(0, lines.length - viewerHeight);
-            const next = Math.min(max, prev + viewerHeight);
-            if (next >= max) setAutoScroll(true);
-            return next;
-        });
+      setScrollOffset((prev) => {
+        const max = Math.max(0, lines.length - viewerHeight);
+        const next = Math.min(max, prev + viewerHeight);
+        if (next >= max) setAutoScroll(true);
+        return next;
+      });
     }
 
     // Shortcuts
     if (key.sequence === 'g') {
-        setScrollOffset(0);
-        setAutoScroll(false);
+      setScrollOffset(0);
+      setAutoScroll(false);
     }
     if (key.sequence === 'G') {
-         const max = Math.max(0, lines.length - viewerHeight);
-         setScrollOffset(max);
-         setAutoScroll(true);
+      const max = Math.max(0, lines.length - viewerHeight);
+      setScrollOffset(max);
+      setAutoScroll(true);
     }
     if (key.sequence === 'c' || key.sequence === 'C') {
-        setIsCopyMode(true);
-        setCopyCount('200');
+      setIsCopyMode(true);
+      setCopyCount('200');
     }
     if (key.sequence === 'x' || key.sequence === 'X') {
-        onClear?.();
-        setCopyStatus('Logs cleared');
+      onClear?.();
+      setCopyStatus('Logs cleared');
     }
     if (key.sequence === 'q' || key.sequence === 'Q') {
-        onQuit?.();
+      onQuit?.();
     }
     if (key.sequence === 'b' || key.sequence === 'B' || key.name === 'escape') {
-        onBack?.();
+      onBack?.();
     }
   });
 
@@ -171,76 +171,80 @@ const LogViewer: React.FC<LogViewerProps> = ({
       borderColor={borderColor}
       padding={1} // paddingX={1} not strictly in standard props sometimes, using padding
     >
-        {/* Header */}
-        <Box
-            borderStyle="single"
-            border={['bottom']}
-            borderColor={borderColor}
-            marginBottom={1}
-            width="100%"
-            flexDirection="column" // Changed to column to stack title/subtitle
-        >
-            <Text bold color={borderColor === 'gray' ? 'white' : borderColor}>
-                {title}
-            </Text>
-            {subtitle && (
-                <Text dimColor color="gray">
-                    {subtitle}
-                </Text>
-            )}
-        </Box>
-
-        {/* Content Area */}
-        {isCopyMode ? (
-             <Box flexDirection="column" alignItems="center" justifyContent="center" flexGrow={1}>
-                <Text bold color="cyan">COPY LOGS</Text>
-                <Text>How many lines to copy?</Text>
-                <Box borderStyle="single" borderColor="cyan" padding={1} marginTop={1}>
-                    <Text>{copyCount}_</Text>
-                </Box>
-                <Box marginTop={1}>
-                    <Text dimColor>Enter to copy • Esc to cancel</Text>
-                </Box>
-             </Box>
-        ) : (
-            <Box flexDirection="column" flexGrow={1} overflow="hidden">
-                {lines.length === 0 ? (
-                    <Text dimColor>No logs available.</Text>
-                ) : (
-                    displayLines.map((line, i) => (
-                        <LogLine key={scrollOffset + i} line={line} />
-                    ))
-                )}
-            </Box>
+      {/* Header */}
+      <Box
+        borderStyle="single"
+        border={['bottom']}
+        borderColor={borderColor}
+        marginBottom={1}
+        width="100%"
+        flexDirection="column" // Changed to column to stack title/subtitle
+      >
+        <Text bold color={borderColor === 'gray' ? 'white' : borderColor}>
+          {title}
+        </Text>
+        {subtitle && (
+          <Text dimColor color="gray">
+            {subtitle}
+          </Text>
         )}
+      </Box>
 
-        {/* Footer */}
-        <Box borderStyle="single" borderColor="gray" marginTop={0} padding={0} width="100%">
-             <Text dimColor>
-                {autoScroll ? 'Following (Auto)' : 'Paused'} • {lines.length} lines • 'c' Copy • 'x' Clear
-             </Text>
-             {copyStatus && (
-                 <Text bold color={copyStatus.includes('failed') ? 'red' : 'green'} marginLeft={2}>
-                    {copyStatus}
-                 </Text>
-             )}
+      {/* Content Area */}
+      {isCopyMode ? (
+        <Box flexDirection="column" alignItems="center" justifyContent="center" flexGrow={1}>
+          <Text bold color="cyan">
+            COPY LOGS
+          </Text>
+          <Text>How many lines to copy?</Text>
+          <Box borderStyle="single" borderColor="cyan" padding={1} marginTop={1}>
+            <Text>{`${copyCount}_`}</Text>
+          </Box>
+          <Box marginTop={1}>
+            <Text dimColor>Enter to copy • Esc to cancel</Text>
+          </Box>
         </Box>
+      ) : (
+        <Box flexDirection="column" flexGrow={1} overflow="hidden">
+          {lines.length === 0 ? (
+            <Text dimColor>No logs available.</Text>
+          ) : (
+            displayLines.map((line, i) => <LogLine key={scrollOffset + i} line={line} />)
+          )}
+        </Box>
+      )}
+
+      {/* Footer */}
+      <Box borderStyle="single" borderColor="gray" marginTop={0} padding={0} width="100%">
+        <Text dimColor>
+          {`${autoScroll ? 'Following (Auto)' : 'Paused'} • ${lines.length} lines • 'c' Copy • 'x' Clear`}
+        </Text>
+        {copyStatus && (
+          <Text bold color={copyStatus.includes('failed') ? 'red' : 'green'} marginLeft={2}>
+            {copyStatus}
+          </Text>
+        )}
+      </Box>
     </Box>
   );
 };
 
 // Helper for coloring
 const LogLine: React.FC<{ line: string }> = ({ line }) => {
-     const safeLine = line.replace(/\r/g, '');
-     if (!safeLine.trim()) return <Text> </Text>;
+  const safeLine = line.replace(/\r/g, '');
+  if (!safeLine.trim()) return <Text> </Text>;
 
-     let color = undefined;
-     if (/error|fail|fatal/i.test(safeLine)) color = 'red';
-     else if (/warn/i.test(safeLine)) color = 'yellow';
-     else if (/success|done/i.test(safeLine)) color = 'green';
-     else if (/info|debug/i.test(safeLine)) color = 'cyan';
+  let color = undefined;
+  if (/error|fail|fatal/i.test(safeLine)) color = 'red';
+  else if (/warn/i.test(safeLine)) color = 'yellow';
+  else if (/success|done/i.test(safeLine)) color = 'green';
+  else if (/info|debug/i.test(safeLine)) color = 'cyan';
 
-     return <Text color={color} wrap="word">{safeLine}</Text>;
+  return (
+    <Text color={color} wrap="word">
+      {safeLine}
+    </Text>
+  );
 };
 
 export default LogViewer;

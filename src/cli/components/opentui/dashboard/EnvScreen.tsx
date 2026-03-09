@@ -14,19 +14,19 @@ interface EnvFile {
 }
 
 interface EnvScreenProps {
-    onBack: () => void;
-    onQuit: () => void;
-    height?: number | string;
-    width?: number | string;
-    theme?: any;
+  onBack: () => void;
+  onQuit: () => void;
+  height?: number | string;
+  width?: number | string;
+  theme?: any;
 }
 
 export const EnvScreen: React.FC<EnvScreenProps> = ({
-    onBack,
-    onQuit,
-    height = '100%',
-    width = '100%',
-    theme
+  onBack,
+  onQuit,
+  height = '100%',
+  width = '100%',
+  theme,
 }) => {
   const [envFiles, setEnvFiles] = useState<EnvFile[]>([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -98,7 +98,7 @@ export const EnvScreen: React.FC<EnvScreenProps> = ({
           setViewedFileContent(content);
           setScrollOffset(0);
         } catch (err) {
-            const errorMsg = err instanceof Error ? err.message : String(err);
+          const errorMsg = err instanceof Error ? err.message : String(err);
           setViewedFileContent(`Error reading file: ${errorMsg}`);
         }
       }
@@ -119,13 +119,7 @@ export const EnvScreen: React.FC<EnvScreenProps> = ({
             📄 VIEWING: {envFiles[selectedIndex]?.name} ({totalLines} lines)
           </Text>
         </Box>
-        <Box
-          borderStyle="round"
-          borderColor="gray"
-          padding={1}
-          flexDirection="column"
-          flexGrow={1}
-        >
+        <Box borderStyle="round" borderColor="gray" padding={1} flexDirection="column" flexGrow={1}>
           {visibleLines.length === 0 ? (
             <Text dimColor>File is empty</Text>
           ) : (
@@ -136,11 +130,11 @@ export const EnvScreen: React.FC<EnvScreenProps> = ({
                 const keyStr = line.substring(0, eqIndex);
                 const val = line.substring(eqIndex + 1);
                 return (
-                  <Text key={i + scrollOffset}>
+                  <Box key={i + scrollOffset} flexDirection="row">
                     <Text color="cyan">{keyStr}</Text>
                     <Text>=</Text>
                     <Text color="green">{val}</Text>
-                  </Text>
+                  </Box>
                 );
               }
               // Comments or empty lines
@@ -155,9 +149,9 @@ export const EnvScreen: React.FC<EnvScreenProps> = ({
         <Box marginTop={0} width="100%">
           <Text dimColor>Scroll: ↑↓ • Back: 'b'</Text>
           <Box marginLeft={1}>
-             <Text dimColor>
-                {Math.min(scrollOffset + MAX_LINES, totalLines)}/{totalLines}
-             </Text>
+            <Text dimColor>
+              {`${Math.min(scrollOffset + MAX_LINES, totalLines)}/${totalLines}`}
+            </Text>
           </Box>
         </Box>
       </Box>
@@ -166,13 +160,7 @@ export const EnvScreen: React.FC<EnvScreenProps> = ({
 
   return (
     <Box flexDirection="column" padding={1} width={width} height={height}>
-      <Box
-        borderStyle="double"
-        borderColor={borderColor}
-        padding={1}
-        marginBottom={1}
-        width="100%"
-      >
+      <Box borderStyle="double" borderColor={borderColor} padding={1} marginBottom={1} width="100%">
         <Text bold color={borderColor}>
           🔧 ENVIRONMENT VARIABLES
         </Text>
@@ -188,9 +176,9 @@ export const EnvScreen: React.FC<EnvScreenProps> = ({
           ) : (
             envFiles.map((file, index) => (
               <Box key={file.name} flexDirection="row">
-                <Text color={index === selectedIndex ? 'magenta' : 'white'}>
-                  {index === selectedIndex ? '> ' : '  '}
-                </Text>
+                <Text
+                  color={index === selectedIndex ? 'magenta' : 'white'}
+                >{`${index === selectedIndex ? '> ' : '  '}`}</Text>
 
                 <Box marginRight={1}>
                   {file.isValid ? <Text color="green">✓</Text> : <Text color="yellow">⚠</Text>}
@@ -201,13 +189,13 @@ export const EnvScreen: React.FC<EnvScreenProps> = ({
                 {!file.isValid && (
                   <Box marginLeft={1}>
                     <Text dimColor color="yellow">
-                      ({file.missingKeys.length} missing)
+                      ({`${file.missingKeys.length} missing`})
                     </Text>
                   </Box>
                 )}
 
                 <Box flexGrow={1} />
-                <Text dimColor>{file.size} bytes</Text>
+                <Text dimColor>{`${file.size} bytes`}</Text>
               </Box>
             ))
           )}

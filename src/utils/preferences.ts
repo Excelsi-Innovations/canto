@@ -294,7 +294,25 @@ export function setTheme(themeName: string): void {
  */
 export function getTheme(): Theme {
   const prefs = loadPreferences();
-  return THEMES[prefs.theme] ?? THEMES['default'] ?? ({} as Theme);
+  return (
+    THEMES[prefs.theme] ??
+    THEMES['default'] ??
+    THEMES['phosphor'] ?? {
+      name: 'phosphor',
+      colors: {
+        primary: '#FFB000',
+        success: '#CCAA00',
+        error: '#FF6633',
+        warning: '#FFD700',
+        info: '#CC8800',
+        border: '#3D2B00',
+        headerBorder: '#FFB000',
+        background: '#0D0A00',
+        muted: '#7A6020',
+        highlight: '#4D3500',
+      },
+    }
+  );
 }
 
 /**

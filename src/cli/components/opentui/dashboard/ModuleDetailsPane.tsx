@@ -43,10 +43,9 @@ export const ModuleDetailsPane: React.FC<ModuleDetailsPaneProps> = React.memo(
       >
         <Box marginBottom={0}>
           <Text bold color={theme.colors.primary}>
-            {module.name}
+            {`${module.name} (${module.type})`}
           </Text>
-          <Text dimColor> ({module.type})</Text>
-          {module.pid && <Text dimColor> • PID {module.pid}</Text>}
+          {module.pid && <Text dimColor>{` • PID ${module.pid}`}</Text>}
         </Box>
 
         {/* Metrics Row */}
@@ -54,33 +53,30 @@ export const ModuleDetailsPane: React.FC<ModuleDetailsPaneProps> = React.memo(
           <Box marginTop={0} flexDirection="row">
             <Box marginRight={2}>
               <Text>
-                CPU: {createBar(module.cpu ?? 0, 100, 15)} {(module.cpu ?? 0).toFixed(1)}%
+                {`CPU: ${createBar(module.cpu ?? 0, 100, 15)} ${(module.cpu ?? 0).toFixed(1)}%`}
               </Text>
             </Box>
             <Box>
               <Text>
-                RAM: {createBar(module.memory ?? 0, 1024 * 1024 * 1024, 15)}{' '}
-                {formatMemory(module.memory ?? 0)}
+                {`RAM: ${createBar(module.memory ?? 0, 1024 * 1024 * 1024, 15)} ${formatMemory(module.memory ?? 0)}`}
               </Text>
             </Box>
           </Box>
         )}
 
         {/* Containers Row */}
-        {hasContainers && (
+        {module.containers && module.containers.length > 0 && (
           <Box marginTop={0} flexDirection="column">
             <Text dimColor underline>
               Containers:
             </Text>
             <Box flexDirection="row" flexWrap="wrap">
-              {module.containers?.map((container: ModuleStatus['containers'][0]) => (
-                <Box key={container.name} marginRight={2}>
-                  <Text>
-                    <Text color={container.status === 'running' ? 'green' : 'gray'}>
-                      {container.status === 'running' ? '●' : '○'}
-                    </Text>{' '}
-                    {container.name}
+              {module.containers.map((container) => (
+                <Box key={container.name} marginRight={2} flexDirection="row">
+                  <Text color={container.status === 'running' ? 'green' : 'gray'}>
+                    {container.status === 'running' ? '●' : '○'}
                   </Text>
+                  <Text>{` ${container.name}`}</Text>
                 </Box>
               ))}
             </Box>

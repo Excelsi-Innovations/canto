@@ -32,6 +32,7 @@ export interface TextProps extends BaseProps, Omit<TextOptions, 'children' | 'co
     italic?: boolean;
     underline?: boolean;
     strikethrough?: boolean;
+    backgroundColor?: string; // allow setting background on text, matches Ink API
     wrap?: "none" | "char" | "word";
 }
 

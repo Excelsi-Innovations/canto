@@ -29,11 +29,11 @@ interface SeedScript {
 }
 
 export const DataHubScreen: React.FC<DataHubScreenProps> = ({
-    onBack,
-    onQuit,
-    theme,
-    height = '100%',
-    width = '100%'
+  onBack,
+  onQuit,
+  theme,
+  height = '100%',
+  width = '100%',
 }) => {
   const cwd = process.cwd();
   const [activeTab, setActiveTab] = useState<Tab>('migrations');
@@ -52,12 +52,15 @@ export const DataHubScreen: React.FC<DataHubScreenProps> = ({
 
   // Ops State
   const [opsIndex, setOpsIndex] = useState(0);
-  const OPS = useMemo(() => [
-    { label: 'Reset Database (Dangerous)', command: 'npm run db:migrate:reset', confirm: true },
-    { label: 'Prisma Studio', command: 'npm run db:studio', confirm: false },
-    { label: 'Generate Client', command: 'npm run db:generate', confirm: false },
-    { label: 'Push Schema', command: 'npm run db:push', confirm: false },
-  ], []);
+  const OPS = useMemo(
+    () => [
+      { label: 'Reset Database (Dangerous)', command: 'npm run db:migrate:reset', confirm: true },
+      { label: 'Prisma Studio', command: 'npm run db:studio', confirm: false },
+      { label: 'Generate Client', command: 'npm run db:generate', confirm: false },
+      { label: 'Push Schema', command: 'npm run db:push', confirm: false },
+    ],
+    []
+  );
 
   const service = useMemo(() => MigrationService.getInstance(), []);
 
@@ -135,8 +138,8 @@ export const DataHubScreen: React.FC<DataHubScreenProps> = ({
       return;
     }
     if (key.name === 'q') {
-       onQuit();
-       return;
+      onQuit();
+      return;
     }
 
     // Refresh
@@ -149,7 +152,8 @@ export const DataHubScreen: React.FC<DataHubScreenProps> = ({
     // Tab Specific Logic
     if (activeTab === 'migrations') {
       if (key.name === 'up') setMigrationIndex(Math.max(0, migrationIndex - 1));
-      if (key.name === 'down') setMigrationIndex(Math.min(migrations.length - 1, migrationIndex + 1));
+      if (key.name === 'down')
+        setMigrationIndex(Math.min(migrations.length - 1, migrationIndex + 1));
 
       // Apply
       if (key.name === 'a') {
@@ -235,13 +239,24 @@ export const DataHubScreen: React.FC<DataHubScreenProps> = ({
 
   const renderTabs = () => (
     <Box borderStyle="double" borderColor={borderColor} padding={1} marginBottom={1} width="100%">
-      <Text bold color={borderColor}>DATA HUB</Text>
+      <Text bold color={borderColor}>
+        DATA HUB
+      </Text>
       <Box marginLeft={2} flexDirection="row">
-        <Text color={activeTab === 'migrations' ? 'cyan' : 'gray'} bold={activeTab === 'migrations'}> [1] Migrations </Text>
+        <Text
+          color={activeTab === 'migrations' ? 'cyan' : 'gray'}
+          bold={activeTab === 'migrations'}
+        >
+          {` [1] Migrations`}
+        </Text>
         <Text color="gray">│</Text>
-        <Text color={activeTab === 'seeds' ? 'cyan' : 'gray'} bold={activeTab === 'seeds'}> [2] Seeds </Text>
+        <Text color={activeTab === 'seeds' ? 'cyan' : 'gray'} bold={activeTab === 'seeds'}>
+          {` [2] Seeds`}
+        </Text>
         <Text color="gray">│</Text>
-        <Text color={activeTab === 'ops' ? 'cyan' : 'gray'} bold={activeTab === 'ops'}> [3] Operations </Text>
+        <Text color={activeTab === 'ops' ? 'cyan' : 'gray'} bold={activeTab === 'ops'}>
+          {` [3] Operations`}
+        </Text>
       </Box>
     </Box>
   );
@@ -250,9 +265,7 @@ export const DataHubScreen: React.FC<DataHubScreenProps> = ({
     return (
       <Box flexDirection="column" padding={1} width={width} height={height}>
         {renderTabs()}
-        <Text color="cyan">
-           ⠋ {statusMessage}
-        </Text>
+        <Text color="cyan">{`⠋ ${statusMessage}`}</Text>
       </Box>
     );
   }
@@ -263,13 +276,13 @@ export const DataHubScreen: React.FC<DataHubScreenProps> = ({
 
       {error && (
         <Box borderStyle="single" borderColor="red" marginBottom={1}>
-          <Text color="red">ERROR: {error}</Text>
+          <Text color="red">{`ERROR: ${error}`}</Text>
         </Box>
       )}
 
       {statusMessage && (
         <Box marginBottom={1}>
-          <Text color="green">✓ {statusMessage}</Text>
+          <Text color="green">{`✓ ${statusMessage}`}</Text>
         </Box>
       )}
 
@@ -277,7 +290,7 @@ export const DataHubScreen: React.FC<DataHubScreenProps> = ({
         <Box flexDirection="column" flexGrow={1}>
           {driver ? (
             <>
-              <Text bold>Migrations ({driver.label})</Text>
+              <Text bold>{`Migrations (${driver.label})`}</Text>
               <MigrationList migrations={migrations} selectedIndex={migrationIndex} theme={theme} />
               <MigrationActions
                 canRollback={driver.capabilities.canRollback}
@@ -297,20 +310,18 @@ export const DataHubScreen: React.FC<DataHubScreenProps> = ({
             <Text bold>Available Seeds (Enter to Run)</Text>
           </Box>
           <Box flexDirection="column" borderStyle="single" borderColor="gray" padding={1}>
-              {seeds.map((seed, idx) => (
-                <Box key={seed.name} flexDirection="row">
-                   <Text color={idx === seedIndex ? 'cyan' : 'gray'}>
-                      {idx === seedIndex ? '> ' : '  '}
-                   </Text>
-                   <Text color={idx === seedIndex ? 'cyan' : 'white'}>
-                       {seed.name}
-                   </Text>
-                   <Box marginLeft={1}>
-                       <Text dimColor>({seed.command})</Text>
-                   </Box>
+            {seeds.map((seed, idx) => (
+              <Box key={seed.name} flexDirection="row">
+                <Text color={idx === seedIndex ? 'cyan' : 'gray'}>
+                  {idx === seedIndex ? '> ' : '  '}
+                </Text>
+                <Text color={idx === seedIndex ? 'cyan' : 'white'}>{seed.name}</Text>
+                <Box marginLeft={1}>
+                  <Text dimColor>({seed.command})</Text>
                 </Box>
-              ))}
-              {seeds.length === 0 && <Text dimColor>No seed scripts found in package.json</Text>}
+              </Box>
+            ))}
+            {seeds.length === 0 && <Text dimColor>No seed scripts found in package.json</Text>}
           </Box>
         </Box>
       )}
@@ -321,19 +332,17 @@ export const DataHubScreen: React.FC<DataHubScreenProps> = ({
             <Text bold>Database Operations (Enter to Run)</Text>
           </Box>
           <Box flexDirection="column" borderStyle="single" borderColor="gray" padding={1}>
-              {OPS.map((op, idx) => (
-                <Box key={op.label} flexDirection="row">
-                    <Text color={idx === opsIndex ? 'cyan' : 'gray'}>
-                      {idx === opsIndex ? '> ' : '  '}
-                    </Text>
-                    <Text color={idx === opsIndex ? 'cyan' : 'white'}>
-                        {op.label}
-                    </Text>
-                    <Box marginLeft={1}>
-                       <Text dimColor>({op.command})</Text>
-                    </Box>
+            {OPS.map((op, idx) => (
+              <Box key={op.label} flexDirection="row">
+                <Text color={idx === opsIndex ? 'cyan' : 'gray'}>
+                  {idx === opsIndex ? '> ' : '  '}
+                </Text>
+                <Text color={idx === opsIndex ? 'cyan' : 'white'}>{op.label}</Text>
+                <Box marginLeft={1}>
+                  <Text dimColor>({op.command})</Text>
                 </Box>
-              ))}
+              </Box>
+            ))}
           </Box>
         </Box>
       )}

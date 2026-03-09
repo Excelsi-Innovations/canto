@@ -11,10 +11,10 @@ interface HistoryScreenProps {
 }
 
 export const HistoryScreen: React.FC<HistoryScreenProps> = ({
-    onBack,
-    height = '100%',
-    width = '100%',
-    theme
+  onBack,
+  height = '100%',
+  width = '100%',
+  theme,
 }) => {
   const prefsManager = getPreferencesManager();
   const [history, setHistory] = useState(() => prefsManager.getHistory(20));
@@ -46,7 +46,7 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
 
   return (
     <Box flexDirection="column" width={width} height={height} padding={1}>
-        {/* Header */}
+      {/* Header */}
       <Box borderStyle="double" borderColor={borderColor} padding={1} marginBottom={1} width="100%">
         <Box flexDirection="column" flexGrow={1}>
           <Text bold color={borderColor}>
@@ -59,23 +59,29 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
       </Box>
 
       {/* Content */}
-      <Box borderStyle="round" borderColor="gray" padding={1} flexDirection="column" flexGrow={1} overflow="hidden">
+      <Box
+        borderStyle="round"
+        borderColor="gray"
+        padding={1}
+        flexDirection="column"
+        flexGrow={1}
+        overflow="hidden"
+      >
         {history.length === 0 ? (
           <Text dimColor>No command history yet</Text>
         ) : (
           history.map((entry, index) => (
             <Box key={index} marginBottom={0} flexDirection="row">
-                <Text color={entry.success ? 'green' : 'red'}>{entry.success ? '✓' : '✗'}</Text>
-                <Text> </Text>
-                <Text bold>{entry.command}</Text>
-                {entry.module && <Text dimColor> ({entry.module})</Text>}
-                <Text dimColor> • {formatTimestamp(entry.timestamp)}</Text>
+              <Text color={entry.success ? 'green' : 'red'}>{`${entry.success ? '✓' : '✗'}`}</Text>
+              <Text>
+                {` ${entry.command}${entry.module ? ` (${entry.module})` : ''} • ${formatTimestamp(entry.timestamp)}`}
+              </Text>
             </Box>
           ))
         )}
       </Box>
 
-        {/* Footer */}
+      {/* Footer */}
       <Box borderStyle="single" borderColor="gray" padding={1} marginTop={0} width="100%">
         <Text dimColor>Press 'b' or ESC to go back • Press 'r' to refresh</Text>
       </Box>
