@@ -19,11 +19,12 @@ interface ModuleRowProps {
 
 /**
  * Highlights the search query within the module name (memoized)
+ * Returns React nodes with styled spans for OpenTUI rendering
  */
 function useHighlightedText(text: string, query: string): React.ReactNode {
   return useMemo(() => {
     if (!query) {
-      return <Text>{text}</Text>;
+      return text;
     }
 
     const lowerText = text.toLowerCase();
@@ -31,21 +32,18 @@ function useHighlightedText(text: string, query: string): React.ReactNode {
     const index = lowerText.indexOf(lowerQuery);
 
     if (index === -1) {
-      return <Text>{text}</Text>;
+      return text;
     }
 
     const before = text.substring(0, index);
     const match = text.substring(index, index + query.length);
     const after = text.substring(index + query.length);
 
-    // return fragment so caller can embed the pieces without wrapping them in another Text
     return (
       <>
-        <Text>{before}</Text>
-        <Text color="cyan" bold>
-          {match}
-        </Text>
-        <Text>{after}</Text>
+        {before}
+        <b color="cyan">{match}</b>
+        {after}
       </>
     );
   }, [text, query]);
@@ -85,10 +83,10 @@ export const ModuleRow: React.FC<ModuleRowProps> = React.memo(
             backgroundColor={isSelected ? 'blue' : undefined}
           >
             <Text color={isSelected ? 'white' : undefined} wrap="none">
-              {isSelected ? '❯ ' : '  '}
-              <Text color={isChecked ? 'cyan' : 'gray'}>{checkboxIcon}</Text>{' '}
-              <Text color={isFavorite ? 'yellow' : 'gray'}>{favoriteIcon}</Text>{' '}
-              <Text color={status.color}>{status.icon}</Text> {highlightedName}
+              {isSelected ? '❯' : ' '}{' '}
+              <span color={isChecked ? 'cyan' : 'gray'}>{checkboxIcon}</span>{' '}
+              <span color={isFavorite ? 'yellow' : 'gray'}>{favoriteIcon}</span>{' '}
+              <span color={status.color}>{status.icon}</span> {highlightedName}
             </Text>
           </Box>
 
@@ -107,8 +105,8 @@ export const ModuleRow: React.FC<ModuleRowProps> = React.memo(
                 module.status === 'RUNNING'
                   ? 'green'
                   : module.status === 'STOPPED'
-                  ? 'gray'
-                  : 'yellow'
+                    ? 'gray'
+                    : 'yellow'
               }
             >
               {autoRestartInfo?.isRestarting ? 'RESTARTING' : module.status}
@@ -119,12 +117,12 @@ export const ModuleRow: React.FC<ModuleRowProps> = React.memo(
           <Box width={18} flexShrink={2} justifyContent="flex-end" overflow="hidden" minWidth={0}>
             <Text wrap="none">
               {alert && (
-                <Text color={getAlertColor(alert.level)}> {getAlertIcon(alert.level)}</Text>
+                <span color={getAlertColor(alert.level)}> {getAlertIcon(alert.level)}</span>
               )}
               {autoRestartInfo && !autoRestartInfo.isRestarting && (
-                <Text color="cyan"> 🔄{autoRestartInfo.secondsRemaining}s</Text>
+                <span color="cyan"> 🔄{autoRestartInfo.secondsRemaining}s</span>
               )}
-              {autoRestartInfo?.isRestarting && <Text color="yellow"> ⟳</Text>}
+              {autoRestartInfo?.isRestarting && <span color="yellow"> ⟳</span>}
             </Text>
           </Box>
         </Box>

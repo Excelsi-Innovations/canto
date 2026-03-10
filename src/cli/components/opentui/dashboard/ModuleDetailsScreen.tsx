@@ -123,7 +123,20 @@ export const ModuleDetailsScreen: React.FC<ModuleDetailsScreenProps> = ({
           <Box flexDirection="row" marginTop={1}>
             <Box flexDirection="column" marginRight={4}>
               <Text>{`Type: ${module.type}`}</Text>
-              <Text>{`Status: ${module.status}`}</Text>
+              <Text>
+                Status:{' '}
+                <span
+                  color={
+                    module.status === 'RUNNING'
+                      ? 'green'
+                      : module.status === 'STOPPED'
+                        ? 'red'
+                        : 'yellow'
+                  }
+                >
+                  {module.status}
+                </span>
+              </Text>
             </Box>
             <Box flexDirection="column">
               {module.pid && <Text>{`PID: ${module.pid}`}</Text>}

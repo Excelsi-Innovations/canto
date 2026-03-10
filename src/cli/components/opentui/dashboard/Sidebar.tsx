@@ -185,36 +185,23 @@ export const Sidebar: React.FC<SidebarProps> = ({ stats, selectedScreen, theme, 
         <Text dimColor color={theme.colors.muted} underline>
           QUICK KEYS
         </Text>
-        <Text color={theme.colors.muted}>
-          <Text color={theme.colors.primary} bold>
-            /
-          </Text>{' '}
-          Search
-        </Text>
-        <Text color={theme.colors.muted}>
-          <Text color={theme.colors.primary} bold>
-            Space
-          </Text>{' '}
-          Select
-        </Text>
-        <Text color={theme.colors.muted}>
-          <Text color={theme.colors.primary} bold>
-            Enter
-          </Text>{' '}
-          Details
-        </Text>
-        <Text color={theme.colors.muted}>
-          <Text color={theme.colors.primary} bold>
-            M
-          </Text>{' '}
-          Database
-        </Text>
-        <Text color={theme.colors.muted}>
-          <Text color={theme.colors.error} bold>
-            Q
-          </Text>{' '}
-          Quit
-        </Text>
+        <Box marginTop={0} flexDirection="column">
+          <Text color={theme.colors.muted}>
+            <strong color={theme.colors.primary}>/</strong> Search
+          </Text>
+          <Text color={theme.colors.muted}>
+            <strong color={theme.colors.primary}>Space</strong> Select
+          </Text>
+          <Text color={theme.colors.muted}>
+            <strong color={theme.colors.primary}>Enter</strong> Details
+          </Text>
+          <Text color={theme.colors.muted}>
+            <strong color={theme.colors.primary}>M</strong> Database
+          </Text>
+          <Text color={theme.colors.muted}>
+            <strong color={theme.colors.error}>Q</strong> Quit
+          </Text>
+        </Box>
       </Box>
 
       {/* Rotating Pessoa Quote */}

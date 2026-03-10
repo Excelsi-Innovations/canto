@@ -130,11 +130,9 @@ export const EnvScreen: React.FC<EnvScreenProps> = ({
                 const keyStr = line.substring(0, eqIndex);
                 const val = line.substring(eqIndex + 1);
                 return (
-                  <Box key={i + scrollOffset} flexDirection="row">
-                    <Text color="cyan">{keyStr}</Text>
-                    <Text>=</Text>
-                    <Text color="green">{val}</Text>
-                  </Box>
+                  <Text key={i + scrollOffset} wrap="none">
+                    <span color="cyan">{keyStr}</span>=<span color="green">{val}</span>
+                  </Text>
                 );
               }
               // Comments or empty lines
@@ -181,7 +179,7 @@ export const EnvScreen: React.FC<EnvScreenProps> = ({
                 >{`${index === selectedIndex ? '> ' : '  '}`}</Text>
 
                 <Box marginRight={1}>
-                  {file.isValid ? <Text color="green">✓</Text> : <Text color="yellow">⚠</Text>}
+                  <Text color={file.isValid ? 'green' : 'yellow'}>{file.isValid ? '✓' : '⚠'}</Text>
                 </Box>
 
                 <Text color={index === selectedIndex ? 'magenta' : 'white'}>{file.name}</Text>

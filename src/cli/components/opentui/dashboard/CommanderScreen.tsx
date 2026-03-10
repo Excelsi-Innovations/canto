@@ -204,6 +204,10 @@ export const CommanderScreen: React.FC<CommanderScreenProps> = ({
 
   // Helper to render output lines
   const renderOutput = () => {
+    if (outputLines.length === 0) {
+      return <Text dimColor>Select a task and press Enter to run.</Text>;
+    }
+
     const BUFFER_SIZE = viewportHeight + 5; // A bit more than visible
     const totalLines = outputLines.length;
     const end = Math.max(0, totalLines - scrollOffset);
@@ -211,7 +215,7 @@ export const CommanderScreen: React.FC<CommanderScreenProps> = ({
     const visibleLines = outputLines.slice(start, end);
 
     return visibleLines.map((line, i) => (
-      <Text key={i} color="white">
+      <Text key={i} color="white" wrap="none">
         {line}
       </Text>
     ));
@@ -248,17 +252,23 @@ export const CommanderScreen: React.FC<CommanderScreenProps> = ({
           {/* Search/Filter Bar */}
           {!loading && filter && !isSearching && (
             <Box borderStyle="single" borderColor="gray">
-              <Text>{`Filter: ${filter}`}</Text>
+              <Text>
+                Filter: <strong color="cyan">{filter}</strong>
+              </Text>
             </Box>
           )}
           {!loading && isSearching && (
             <Box borderStyle="single" borderColor="cyan">
-              <Text>{`Search: ${filter}█`}</Text>
+              <Text>
+                Search: <strong color="cyan">{filter}█</strong>
+              </Text>
             </Box>
           )}
 
           {/* List */}
           <Box flexDirection="column" padding={1} flexGrow={1}>
+            {filteredTasks.length === 0 && !loading && <Text dimColor>No tasks found.</Text>}
+            {taskListOffset > 0 && <Text dimColor> ▲ {taskListOffset} more above</Text>}
             {filteredTasks.slice(taskListOffset, taskListOffset + viewportHeight).map((task, i) => {
               const index = taskListOffset + i;
               const isSelected = index === selectedIndex;
@@ -272,6 +282,12 @@ export const CommanderScreen: React.FC<CommanderScreenProps> = ({
                 </Box>
               );
             })}
+            {taskListOffset + viewportHeight < filteredTasks.length && (
+              <Text dimColor>
+                {' '}
+                ▼ {filteredTasks.length - taskListOffset - viewportHeight} more below
+              </Text>
+            )}
           </Box>
         </Box>
         {/* Right Panel: Output */}

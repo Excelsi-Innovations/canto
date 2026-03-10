@@ -46,7 +46,7 @@ export const ModuleDetailsPane: React.FC<ModuleDetailsPaneProps> = React.memo(
             {module.name}
           </Text>
           <Text dimColor> ({module.type})</Text>
-          {module.pid && <Text dimColor> • PID {String(module.pid)}</Text>}
+          {module.pid && <Text dimColor>{` • PID ${String(module.pid)}`}</Text>}
         </Box>
 
         {/* Metrics Row */}
@@ -76,9 +76,9 @@ export const ModuleDetailsPane: React.FC<ModuleDetailsPaneProps> = React.memo(
               {module.containers.map((container) => (
                 <Box key={container.name} marginRight={2}>
                   <Text>
-                    <Text color={container.status === 'running' ? 'green' : 'gray'}>
+                    <span color={container.status === 'running' ? 'green' : 'gray'}>
                       {container.status === 'running' ? '●' : '○'}
-                    </Text>{' '}
+                    </span>{' '}
                     {container.name}
                   </Text>
                 </Box>

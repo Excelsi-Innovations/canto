@@ -11,11 +11,11 @@ interface HelpScreenProps {
 }
 
 export const HelpScreen: React.FC<HelpScreenProps> = ({
-    onBack,
-    onQuit,
-    height = '100%',
-    width = '100%',
-    theme
+  onBack,
+  onQuit,
+  height = '100%',
+  width = '100%',
+  theme,
 }) => {
   useKeyboard((key) => {
     if (key.name === 'q') {
@@ -28,14 +28,15 @@ export const HelpScreen: React.FC<HelpScreenProps> = ({
   const borderColor = theme?.colors?.primary || 'cyan';
 
   return (
-    <Box flexDirection="column" width={width} height={height} padding={1}>
-      <Box
-        borderStyle="double"
-        borderColor={borderColor}
-        padding={1}
-        marginBottom={1}
-        width="100%"
-      >
+    <Box
+      flexDirection="column"
+      width={width}
+      height={height}
+      padding={1}
+      overflow="hidden"
+      minWidth={0}
+    >
+      <Box borderStyle="double" borderColor={borderColor} padding={1} marginBottom={1} width="100%">
         <Text bold color={borderColor}>
           📖 CANTO HELP
         </Text>
@@ -48,6 +49,7 @@ export const HelpScreen: React.FC<HelpScreenProps> = ({
         flexDirection="column"
         flexGrow={1}
         overflow="hidden"
+        minWidth={0}
       >
         <Text bold color="yellow">
           Navigation
@@ -71,7 +73,26 @@ export const HelpScreen: React.FC<HelpScreenProps> = ({
         <Box marginTop={1} />
 
         <Text bold color="yellow">
-            Screens
+          Multi-Select & Bulk Actions
+        </Text>
+        <Text> Space Toggle module selection (☑/☐)</Text>
+        <Text> Ctrl+A Select all filtered modules</Text>
+        <Text> Shift+S Bulk start selected modules</Text>
+        <Text> Shift+X Bulk stop selected modules</Text>
+        <Text> Shift+R Bulk restart selected modules</Text>
+        <Text> ESC Clear selection</Text>
+        <Box marginTop={1} />
+
+        <Text bold color="yellow">
+          Features
+        </Text>
+        <Text> Auto-restart Failed modules auto-restart (max 3 retries)</Text>
+        <Text> Resource alerts Warnings for high CPU/RAM usage</Text>
+        <Text> Fuzzy search Type to filter modules</Text>
+        <Box marginTop={1} />
+
+        <Text bold color="yellow">
+          Screens
         </Text>
         <Text> L Logs viewer</Text>
         <Text> I Command history</Text>

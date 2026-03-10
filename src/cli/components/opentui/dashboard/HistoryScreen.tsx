@@ -71,10 +71,12 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
           <Text dimColor>No command history yet</Text>
         ) : (
           history.map((entry, index) => (
-            <Box key={index} marginBottom={0} flexDirection="row">
-              <Text color={entry.success ? 'green' : 'red'}>{`${entry.success ? '✓' : '✗'}`}</Text>
+            <Box key={index} marginBottom={0}>
               <Text>
-                {` ${entry.command}${entry.module ? ` (${entry.module})` : ''} • ${formatTimestamp(entry.timestamp)}`}
+                <span color={entry.success ? 'green' : 'red'}>{entry.success ? '✓' : '✗'}</span>{' '}
+                <strong>{entry.command}</strong>
+                {entry.module ? <span color="gray">{` (${entry.module})`}</span> : null}
+                <span color="gray">{` • ${formatTimestamp(entry.timestamp)}`}</span>
               </Text>
             </Box>
           ))

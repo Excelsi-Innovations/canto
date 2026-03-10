@@ -25,11 +25,10 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, theme: _theme 
       break;
   }
 
-  // Adjust to use theme if available/needed, but generic colors work well for status
-
+  // Return Text component with string child only (OpenTUI restriction)
   return (
     <Text color={color} bold>
-      [{text}]
+      {`[${text}]`}
     </Text>
   );
 };
